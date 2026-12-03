@@ -43,7 +43,11 @@ Do not commit `usage-config.json`, `.cache/`, or local backups.
 
 ## Kiro
 
-The repository includes `.kiro/steering/` (product, workflow, network guard, code conventions, and token-ledger rules). Keep this directory at the repo root and do not add it to `.gitignore`.
+The repository includes `.kiro/` at the repo root (do not gitignore it):
+
+- `steering/`: product, workflow, network guard, code conventions, and token-ledger rules
+- `specs/`: feature specs for quota rings, the token ledger, and the network guard
+- `hooks/`: agent hooks that protect local config, syntax-check saved JavaScript, and keep new files consistent with the project conventions
 
 ## License
 

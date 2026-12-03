@@ -1,0 +1,27 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "new-js-file-conventions",
+      "description": "Keep new JavaScript files on the existing CommonJS workflow.",
+      "enabled": true,
+      "trigger": "PostFileCreate",
+      "matcher": "\\.js$",
+      "action": {
+        "type": "agent",
+        "prompt": "A new JavaScript file was just created. Keep it CommonJS (require / module.exports); do not introduce TypeScript or a bundler. If it is application or test code, add a matching node --check entry to the package.json check script, and if it is a test file also add it to the test script. Renderer code must use preload.js only. Any outbound HTTP or external process must go through net-guard.js (guardedFetch or guardedRun). Do not edit usage-config.json."
+      }
+    },
+    {
+      "name": "token-ledger-guardrails",
+      "description": "Remind the agent of ledger rules when accounting files change.",
+      "enabled": true,
+      "trigger": "PostFileSave",
+      "matcher": "(token-(time|ledger|history)\\.js|codex-files\\.js|opencode-db\\.js|qoder-logs\\.js|test/token-accounting\\.test\\.js)$",
+      "action": {
+        "type": "agent",
+        "prompt": "Token ledger files changed. Keep today, the 5-month heatmap window, and lifetime totals coming from token-ledger.js buildUsage. today must equal the current day-key bucket, and bySource must sum to today. Follow the timezone resolution order and default to Asia/Shanghai; do not follow the OS timezone. If the parse definition changed, bump parserVersion and discard the old ledger instead of mixing totals. Mark inexact data instead of inventing numbers. Tests must set TOKEN_WIDGET_ISOLATED=1 and use fixture paths, never the developer's real home-directory logs."
+      }
+    }
+  ]
+}

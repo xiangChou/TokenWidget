@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "syntax-check-on-save",
+      "description": "Syntax-check a JavaScript file after the agent saves it.",
+      "enabled": true,
+      "trigger": "PostFileSave",
+      "matcher": "\\.js$",
+      "timeout": 15,
+      "action": {
+        "type": "command",
+        "command": "node --check \"{{filePath}}\""
+      }
+    }
+  ]
+}

@@ -20,15 +20,26 @@ TokenWidget 是贴在 Windows 屏幕右边缘的桌面小组件。它用圆环�
 
 ## How Kiro was used
 
-Kiro steering documents live at `/.kiro/steering/` in the repo root:
+The repository keeps Kiro artifacts at the repo root, and `.kiro` is not gitignored.
 
-- `product.md`: what the widget is, the quota-ring vs ledger split, and the Electron process layout
-- `workflow.md`: how to start, check, and test the app, and which local files must not be touched
-- `network-guard.md`: the mandatory path for outbound requests and external processes, including timeouts and cooldown rules learned the hard way
-- `code-conventions.md`: CommonJS-only stack, preload IPC isolation, and fault-tolerant reads
-- `token-ledger.md`: how today / heatmap / lifetime totals are computed, timezone handling, and test isolation
+Steering documents in `/.kiro/steering/` describe the product split, start/check/test workflow, network-guard rules, CommonJS and IPC conventions, and token-ledger accounting rules. These files were already in the project before this submission was prepared.
 
-This submission uses Kiro steering to keep later changes consistent with those rules. The repo does not currently include Kiro specs or agent hooks. Kiro is also one of the providers shown in the quota rings (`kiro-usage.js`), reading local Kiro CLI or IDE login state and the official usage-limits API.
+Feature specs in `/.kiro/specs/` formalize the behavior that is already implemented:
+
+- `quota-rings`: the desktop notch, quota rings, and the "today" stat cell
+- `token-ledger`: the local ledger, five-month heatmap, timezone and dedupe rules
+- `network-guard`: the mandatory path for outbound requests and external processes
+
+These specs were added during submission preparation to capture the existing design in Kiro's requirements / design / tasks format. They were not used to generate the original application. All implementation tasks are marked complete. Future changes should keep the specs in sync.
+
+Agent hooks in `/.kiro/hooks/` are also new. They exist so later Kiro sessions follow the same rules:
+
+- do not edit `usage-config.json`, caches, backups, or credentials
+- syntax-check JavaScript after the agent saves a file
+- when a new `.js` file is created, update `npm run check` / `npm test` and stay on CommonJS
+- when ledger files change, keep parser version, timezone, and isolated tests consistent
+
+Kiro is also one of the providers shown in the quota rings (`kiro-usage.js`). The widget reads local Kiro CLI or IDE login state and calls the official usage-limits API. The repo does not include Kiro Crew, MCP, or property-based testing.
 
 ## Still needed before submit
 

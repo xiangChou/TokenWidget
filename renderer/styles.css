@@ -1,0 +1,761 @@
+:root {
+  color-scheme: dark;
+  --ink: #f6f8f6;
+  --muted: #8b948f;
+  /* 45px Edge Dock 横轨（竖轨顺时针转 90°）：logo 在右端，provider 单元格
+     从右往左排。宽度 = 内容 + 首尾玻璃余量，此处仅首屏默认值，实际由
+     fitWidth 实测；高度恒为轨道厚度，窗口多出来的高度留给下方弹层。
+     --drop = 轨道下沿到弹层顶的距离，tip 与面板共用。 */
+  --notch-width: 416px;
+  --notch-height: 34px;
+  --drop: 39px;
+  /* Edge Dock 主题变量（对齐 token-monitor 的 --glass/--line/--text 命名，
+     值仍是本项目的冷灰玻璃）： */
+  --glass: var(--glass-tint);
+  --line: var(--glass-edge);
+  --text: var(--ink);
+  --accent: #2dd4bf;
+  /* 环轨底色用 --overlay-rgb 拼 alpha：浅色主题把它翻成黑轨，轨道才有对比。 */
+  --overlay-rgb: 255, 255, 255;
+  --orange: #ffa940;
+  --red: #ff6b6b;
+  /* Translucent dark pill: #2b2b30 at 76%, so the wallpaper reads through the
+     surface and the bar feels like frosted glass rather than a solid slab. */
+  --glass-tint: rgba(43, 43, 48, 0.76);
+  --glass-edge: rgba(255, 255, 255, 0.22);
+  /* Faint outline along the shoulders and the desktop-side corners. It is what
+     keeps the silhouette readable when the wallpaper behind it is also dark. */
+  --rail-edge: rgba(255, 255, 255, 0.10);
+  /* Collapsed capsule: a flat translucent tint with one hairline edge. No
+     gradient, grain or inset light — the 3D bevel read was the complaint. */
+  --collapsed-fill: rgba(43, 43, 48, 0.55);
+  --collapsed-edge: rgba(255, 255, 255, 0.14);
+  /* Flat frosted pane: one even tint, top to bottom. The three stops are the
+     same value on purpose — the gradient exists so the theme can retint it, not
+     to shade it. A vertical ramp or a lit top edge is exactly what makes a flat
+     surface read as a raised slab instead of a flat panel. */
+  --glass-a: rgba(36, 36, 36, 0.82);
+  --glass-b: rgba(36, 36, 36, 0.82);
+  --glass-c: rgba(36, 36, 36, 0.82);
+  /* Tip layer, matched to the bar: same flat glass, denser so small type stays
+     legible over any wallpaper. */
+  --tip-fill: rgba(17, 20, 27, 0.82);
+  --tip-edge: rgba(255, 255, 255, 0.14);
+  --tip-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --tip-name: #eef2ef;
+  --tip-cache: #7de3b0;
+  /* 环心 logo 标：白标在浅底会消失，浅色主题翻成深墨（--mark-neutral）。 */
+  --mark-neutral: #ffffff;
+  --mark-off: #6f7873;
+  --logo-glow: drop-shadow(0 0 5px rgba(255, 150, 70, 0.32));
+  --logo-glow-hot: drop-shadow(0 0 9px rgba(255, 160, 80, 0.65));
+  --bridge-dot: #cfe0d8;
+  --logo-a: #ffd08a;
+  --logo-b: #ff9b3d;
+  --logo-c: #ff6a2b;
+  --logo-core-a: rgba(255, 255, 255, 0.96);
+  --logo-core-b: rgba(255, 255, 255, 0.42);
+  --logo-core-c: rgba(255, 255, 255, 0.08);
+  /* 面板（近5月用量）：玻璃 + 噪点 + 顶部内高光。 */
+  --panel-fill: rgba(16, 20, 30, 0.68);
+  --panel-edge: rgba(255, 255, 255, 0.17);
+  --panel-inset: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --panel-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+  --panel-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  /* 面板内文字与热力格。 */
+  --tok-ink: #e9eef6;
+  --tok-dim: #9ba7b6;
+  --tok-cold: #79e0ff;
+  --tok-mid: #2dd4bf;
+  --tok-hot: #5fd6a8;
+  --tok-approx: #93c4bb;
+  --tok-dow: #858f9c;
+  --tok-card-edge: rgba(45, 212, 191, 0.18);
+  --tok-card-top: rgba(45, 212, 191, 0.08);
+  --tok-card-bottom: rgba(45, 212, 191, 0.03);
+  --tok-total-shadow: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+  /* 热力格五级：同色相、亮度均匀上行；浅色主题换成浅→深一列。 */
+  --tok-lv0: rgba(255, 255, 255, 0.045);
+  --tok-lv1: #264a4d;
+  --tok-lv2: #2f6f68;
+  --tok-lv3: #3f9b86;
+  --tok-lv4: #5fd6a8;
+  --tok-cell-outline: rgba(255, 255, 255, 0.9);
+}
+
+/* 浅色主题：透明窗必须仍半透明，否则浅色壁纸下边界会消失；
+   严重色降一档饱和度以免在白底发飘。 */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --glass-tint: rgba(255, 255, 255, 0.40);
+  --ink: #17211f;
+  --muted: #5c6b66;
+  --overlay-rgb: 0, 0, 0;
+  /* 严重色在白底发飘：各降一档明度并提饱和，才压得住。 */
+  --orange: #b45309;
+  --red: #c62828;
+  /* 浅色同理：一个平色，靠 alpha 让壁纸透上来，不靠明暗。 */
+  --glass-a: rgba(255, 255, 255, 0.40);
+  --glass-b: rgba(255, 255, 255, 0.40);
+  --glass-c: rgba(255, 255, 255, 0.40);
+  --glass-edge: rgba(96, 112, 122, 0.28);
+  /* 浅色主题的胶囊仍是浅玻璃，描边要跟着翻成深灰，白色细线在白底上看不见。 */
+  --rail-edge: rgba(96, 112, 122, 0.22);
+  --collapsed-fill: rgba(255, 255, 255, 0.55);
+  --collapsed-edge: rgba(96, 112, 122, 0.22);
+  --tip-fill: rgba(255, 255, 255, 0.62);
+  --tip-edge: rgba(96, 112, 122, 0.26);
+  --tip-shadow: 0 2px 14px rgba(24, 34, 32, 0.18);
+  --tip-name: #16211f;
+  --tip-cache: #0a7a53;
+  /* 浅底上纯白标会消失：中性标翻成深墨；离线灰也压深一档保持可读。 */
+  --mark-neutral: #1b2624;
+  --mark-off: #7d8a86;
+  --tip-accent: var(--tip-accent-light, var(--accent));
+  /* 白底上橙色发光读不出来（等于没有），换成一层实心投影把 logo 托起来：
+     亮橙本体 + 暖色投影，形状先立住，暖调再跟。 */
+  --logo-glow: drop-shadow(0 1px 2px rgba(180, 83, 9, 0.42));
+  --logo-glow-hot: drop-shadow(0 0 10px rgba(234, 88, 12, 0.55));
+  --bridge-dot: #56665f;
+  /* Logo 暖色三段 + 中心高光：浅底上整体压深一档，
+     顶部那段最浅的暖色在白底上会直接消失。 */
+  --logo-a: #f5a83c;
+  --logo-b: #d96a12;
+  --logo-c: #a3410a;
+  --logo-core-a: rgba(255, 255, 255, 0.92);
+  --logo-core-b: rgba(255, 255, 255, 0.34);
+  --logo-core-c: rgba(255, 255, 255, 0.06);
+  --panel-fill: rgba(255, 255, 255, 0.52);
+  --panel-edge: rgba(96, 112, 122, 0.24);
+  --panel-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --panel-shadow: 0 6px 22px rgba(24, 34, 32, 0.16);
+  --panel-text-shadow: none;
+  --tok-ink: #17211f;
+  --tok-dim: #5c6b66;
+  --tok-cold: #0b6d85;
+  --tok-mid: #0b857a;
+  --tok-hot: #0c6b64;
+  --tok-approx: #27756b;
+  --tok-dow: #62716c;
+  --tok-card-edge: rgba(13, 148, 136, 0.26);
+  --tok-card-top: rgba(13, 148, 136, 0.10);
+  --tok-card-bottom: rgba(13, 148, 136, 0.04);
+  --tok-total-shadow: drop-shadow(0 1px 2px rgba(24, 34, 32, 0.18));
+  /* 热力格反过来走：浅色主题下"多"=深，"少"=浅。 */
+  --tok-lv0: rgba(15, 23, 21, 0.07);
+  --tok-lv1: #d3ece4;
+  --tok-lv2: #9ad9c8;
+  --tok-lv3: #55bda6;
+  --tok-lv4: #12836e;
+  --tok-cell-outline: rgba(15, 23, 21, 0.55);
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body {
+  background: transparent;
+  color: var(--ink);
+  font-family: 'Noto Sans SC', 'DM Sans', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* The bar paints nothing itself: its silhouette is the SVG in index.html, which
+   is the only way to give the ends their concave shoulders. The fill is a
+   translucent #2b2b30, so the surface reads as frosted glass while the scoops
+   stay fully transparent; there is deliberately no backdrop-filter, since a
+   transparent window has no page backdrop to blur: it could never show anything
+   while still costing a render pass on every frame. */
+/* The rail hugs the TOP screen edge, so the window is laid out as a column with the
+     rail first: the transparent room the hover panels need sits BELOW it, and the
+     silhouette stays anchored to the screen edge no matter how wide the window is. */
+    /* No padding here: the glass must reach the top edge of the screen, so all
+       along-rail spacing lives on .bar instead. */
+.notch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  /* 100%，不是固定 px：窗口宽度由 fitWidth 按内容实测（会随 provider 增减、
+     Windows 钳制而变），剪影必须铺满窗口，固定宽度会露白/截底。 */
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Collapsed: main.js shrinks the window to a 100x10 strip under the taskbar.
+   Everything painted by the full rail is hidden; a small frosted capsule fills
+   the strip and is the click target that expands it again. */
+body.is-collapsed .notch > :not(.collapsed-pill) { display: none; }
+body.is-collapsed .notch::after { display: none; }
+body.is-collapsed .notch { cursor: pointer; }
+
+.collapsed-pill {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 10px;
+  transform: translateY(-50%);
+  box-sizing: border-box;
+  appearance: none;
+  padding: 0;
+  border: 1px solid var(--collapsed-edge);
+  border-radius: 999px;
+  background: var(--collapsed-fill);
+  cursor: pointer;
+  transition: filter 140ms ease;
+}
+body.is-collapsed .collapsed-pill { display: block; }
+body.is-collapsed .collapsed-pill:hover { filter: brightness(1.12); }
+
+/* The silhouette is the first positioned child, so the content that follows
+   paints over it; it stays out of the hit-test path. It is pinned to the top of
+   the window and spans the window's full width, which is the rail's length.
+   viewBox is rewritten by app.js to the live window width (1:1 px), so the
+   shoulders never stretch when the auto-fit width changes. */
+.shape {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--notch-height);
+  width: 100%;
+  pointer-events: none;
+}
+/* Frosted surface: the fill uses the theme's translucent rail tint. */
+.shape-fill { fill: var(--glass-tint); }
+/* Hairline around the silhouette. The open path drops the top segment, so the
+   screen edge itself is never stroked. */
+.shape-edge { fill: none; stroke: var(--rail-edge); stroke-width: 1; }
+
+.rail-glass-stop-a { stop-color: var(--glass-a); }
+.rail-glass-stop-b { stop-color: var(--glass-b); }
+.rail-glass-stop-c { stop-color: var(--glass-c); }
+
+.logo-stop-a { stop-color: var(--logo-a); }
+.logo-stop-b { stop-color: var(--logo-b); }
+.logo-stop-c { stop-color: var(--logo-c); }
+.logo-core-a { stop-color: var(--logo-core-a); }
+.logo-core-b { stop-color: var(--logo-core-b); }
+.logo-core-c { stop-color: var(--logo-core-c); }
+.notch .meter, .notch .logo { -webkit-app-region: no-drag; }
+
+/* The lockup, rotated: the vertical rail's top-to-bottom flow becomes
+   right-to-left, so row-reverse keeps the logo at the right end and the provider
+   cells running leftwards. padding-right is the glass past the logo: 14px of
+   shoulder plus 18px of breathing room inside the pill's right end. */
+.bar {
+   position: relative;
+   flex: 0 0 var(--notch-height);
+   display: flex;
+   flex-direction: row-reverse;
+   align-items: center;
+   gap: 0;
+   width: 100%;
+   height: var(--notch-height);
+   padding-right: 32px;
+}
+
+.logo {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  filter: var(--logo-glow);
+}
+.logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Resting tilt: the ring's dash gap is off-axis in the source SVG, so the mark is
+   turned to point the gap where it reads best — 168deg (the vertical rail's 192deg
+   mirrored for the horizontal layout) plus another 90deg clockwise on request. */
+transform: rotate(278deg);
+}
+/* Refresh spin starts from the resting tilt rather than 0, so the animation
+   picks up where the tilt left off instead of snapping backwards first. */
+.notch.is-refreshing .logo svg { animation: spin 1.5s linear infinite; }
+.notch.is-refreshing .logo { filter: var(--logo-glow-hot); }
+
+/* Provider cells, Edge Dock 布局横排：34px 轨上的环 + 环下数值，每格居中。
+   单元格自身仍是竖排（环上值下），只有格子之间的流向变成从右到左。 */
+.meters {
+  position: relative;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  /* 不能 flex:1：窗口宽度本身就是这里算出来的，撑满会让实测变成"上一次的值
+     再加一次"，窗口无限变宽。 */
+  flex: 0 0 auto;
+  min-width: 0;
+  height: 100%;
+  justify-content: flex-start;
+  gap: 6px;
+  padding-left: 2px;
+  padding-bottom: 0;
+}
+
+/* Collapse control: a ∧ immediately left of the today cell. */
+.collapse {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 22px;
+  /* Nudged 5px toward the pill's left end without changing the fitted width. */
+  transform: translateX(-5px);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+.collapse svg { display: block; width: 9px; height: 5.4px; }
+.collapse:hover { color: var(--ink); background: rgba(var(--overlay-rgb), 0.08); }
+.collapse:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+
+.meter {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 29px;
+  padding: 1px 0;
+  border-radius: 8px;
+  transition: background-color 140ms ease;
+}
+.meter .ring {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  /* transform 走合成器，软件合成下也不贵；hover 缩放让细弧环也有明显反馈。 */
+  transition: transform 180ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+.meter:hover .ring, .meter.is-focused .ring { transform: scale(1.15); }
+/* Only the progress/track svg (a direct child) gets the full-bleed ring box —
+   a descendant selector would also catch the mark's svg and absolutely position
+   it over the whole ring, which threw the logo off-centre. */
+.meter .ring > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.meter .track, .meter .progress { fill: none; stroke-width: 2.4; }
+.meter .track { stroke: rgba(var(--overlay-rgb), 0.12); }
+/* 浅色下环底要看得见，否则 30% 剩余的弧读不出"只剩一点"。 */
+:root[data-theme="light"] .meter .track { stroke: rgba(0, 0, 0, 0.14); }
+.meter .progress {
+  stroke: var(--ring-color, var(--accent));
+  stroke-linecap: round;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.2, 0.8, 0.2, 1), stroke 0.25s ease;
+}
+/* 圆头会把比线宽更窄的缺口补上。Kiro 从 4500 掉到 4300 多只少大约 3%，
+   圆头下环仍是满的，所以这条改成平头，缺口才露得出来。 */
+.meter[data-provider="kiro"] .progress { stroke-linecap: butt; }
+/* Hover 由 mark 自身承载：环加粗发光，不画选中框。 */
+.meter:hover .progress, .meter.is-focused .progress {
+  filter: drop-shadow(0 0 4px var(--ring-color, var(--accent)));
+}
+/* 浅色主题 ONLY：环与发光换成压暗后的同色相——亮色相在白底上等于没有。
+   深色主题完全不碰，上面的规则原样生效。 */
+:root[data-theme="light"] .meter .progress {
+  stroke: var(--ring-color-light, var(--ring-color, var(--accent)));
+}
+:root[data-theme="light"] .meter .mark { color: var(--mark-color-light, var(--mark-color)); }
+:root[data-theme="light"] .meter:hover .progress,
+:root[data-theme="light"] .meter.is-focused .progress {
+  filter: drop-shadow(0 0 4px var(--ring-color-light, var(--ring-color, var(--accent))));
+}
+.meter[data-status="error"] .progress { opacity: 0.35; }
+/* 环心图标：provider 官方 logo，颜色恒定取 provider  accent，
+   不随剩余度变色（--mark-color 只写 accent；离线才置灰）。
+   无 SVG 的 provider 回退为字母。 */
+.meter .mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 9px;
+  height: 9px;
+  color: var(--mark-color, var(--accent));
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+}
+.meter .mark svg { display: block; width: 9px; height: 9px; }
+/* 幽灵比 9px 的标格大。标格一旦被内容撑开，多出来的部分会从左上角溢出，
+   所以改成相对圆环绝对居中，不再走标格的网格。 */
+.meter[data-provider="kiro"] .mark { position: static; }
+.meter[data-provider="kiro"] .mark svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 6.5px;
+  height: 6.5px;
+}
+/* 今日格是细线时钟，略收一档。数值是 M 级，小一号防撑格。 */
+.meter[data-provider="qoder-today"] .mark svg { width: 8px; height: 8px; }
+.meter[data-provider="qoder-today"] .value { font-size: 9px; }
+/* 运行态 halo：径向光晕在 mark 身后呼吸，只动 opacity+transform，走合成器。 */
+.meter .ring-glow {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(closest-side, var(--ring-color, var(--accent)), transparent 72%);
+  transition: opacity 240ms ease;
+}
+.meter[data-running="yes"] .ring-glow {
+  opacity: 0.45;
+  animation: edge-dock-mark-breathe 2600ms ease-in-out infinite;
+}
+@keyframes edge-dock-mark-breathe {
+  0%, 100% { opacity: 0.24; transform: scale(0.93); }
+  50%      { opacity: 0.66; transform: scale(1.06); }
+}
+/* 环下不再显示数值（2026-10-01 要求）：环格只留环，百分比改在 tip 与面板里看；
+   「今日」格没有环，它自己的标题+数值照旧。 */
+.meter:not(.is-stat) .value { display: none; }
+/* 环下数值：tabular，低值橙、危急红、未知灰。 */
+.meter .value {
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.meter .value[data-severity="low"] { color: var(--orange); }
+.meter .value[data-severity="critical"] { color: var(--red); }
+.meter .value[data-severity="unknown"] { color: var(--muted); }
+.meter.is-offline { cursor: pointer; }
+.meter.is-offline .mark { color: var(--mark-off); }
+/* stat 格（今日用量）：无环，标题在上、数值在下。标题小一号，免得四字标题在
+   格子里抢过旁边带环的格；宽度按标题自适应（固定宽会裁掉"量"字）。 */
+.meter.is-stat { gap: 2px; margin-top: 0; width: auto; min-width: 29px; }
+.meter.is-stat .meter-caption {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 7px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meter.is-stat .value { font-size: 9px; }
+
+/* 点桥回归：logo 与第一格之间的三点跑马灯，大→小，随横轨流向从右往左排。
+   步进动画（steps）限帧：软件合成下每帧都贵，9 步≈15fps 足够表达 travelling-light。 */
+.bridge {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+  margin: 0 7px 0 8px;
+}
+.bridge i {
+  display: block;
+  border-radius: 50%;
+  background: var(--bridge-dot);
+  will-change: opacity;
+  animation: bridge-flow 2.1s steps(9, end) infinite;
+}
+.bridge i:nth-child(1) { width: 4px; height: 4px; --rest: 0.22; --peak: 0.65; animation-delay: 0s; }
+.bridge i:nth-child(2) { width: 2.8px; height: 2.8px; --rest: 0.28; --peak: 0.80; animation-delay: 0.14s; }
+.bridge i:nth-child(3) { width: 1.6px; height: 1.6px; --rest: 0.36; --peak: 0.95; animation-delay: 0.28s; }
+@keyframes bridge-flow {
+  0%, 70%, 100% { opacity: var(--rest, 0.4); }
+  35% { opacity: var(--peak, 0.9); }
+}
+
+/* bridge-flow 动画随点桥一并退役。 */
+
+/* Provider tip. It opens BELOW the bar, in the transparent part of the window
+   that only exists to give it room. */
+.tip {
+  position: absolute;
+  top: var(--drop);
+  left: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--tip-edge);
+  border-radius: 8px;
+  background: var(--tip-fill);
+  background-clip: padding-box;
+  box-shadow: var(--tip-shadow);
+  /* 窄窗只有 ~360px，卡片要能贴着两侧的单元格，所以只留 12px 边距。
+     nowrap 会被窗口沿裁掉（Chromium 不能画到窗外），所以允许换行并锁死上限。 */
+  max-width: calc(100% - 19px);
+  white-space: normal;
+  opacity: 0;
+  transform: translate(-50%, -5px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.tip.is-open { opacity: 1; transform: translate(-50%, 0); }
+
+/* Caret, now pointing up at the rail it hangs from. It tracks the ring even when
+   the card itself is clamped against a window edge, which is why it is offset
+   from the card, not from the window. */
+.tip::before {
+  content: '';
+  position: absolute;
+  left: var(--caret-x, 50%);
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-top: 1px solid var(--tip-edge);
+  border-left: 1px solid var(--tip-edge);
+  border-radius: 1px 0 0 0;
+  background: var(--tip-fill);
+  transform: rotate(-45deg);
+}
+
+.tip-head { display: flex; align-items: center; gap: 6px; }/* Identity dot: the same accent the ring uses, so the card is obviously the
+   hovered provider's. Its colour and glow are set per provider in app.js. */
+.tip-dot { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; }
+.tip-name { color: var(--tip-name); font-size: 9px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+.tip-value { font-size: 9px; font-weight: 600; white-space: nowrap; margin-left: auto; }
+.tip-detail { margin: 3px 0 0; color: var(--muted); font-size: 8px; letter-spacing: 0.01em; line-height: 1.4; white-space: pre-line; }
+/* tip 的取色来源：默认深色版（与改动前一致），浅色主题再切到压暗版。 */
+.tip { --tip-accent: var(--tip-accent-dark, var(--accent)); }
+.tip-detail:empty { display: none; }
+/* 缓存命中行：有数才显示，无数据的 provider 不占位。 */
+.tip-cache { margin: 3px 0 0; color: var(--tip-cache); font-size: 8px; letter-spacing: 0.01em; }
+.tip-cache:empty { display: none; }
+
+/* Logo panel: the five-month token history, laid out like the TokenLab popup.
+   Same glass as the tip, but it does take pointer events — days are hoverable.
+   Opens below the rail and spans the window's width, so it never depends on the
+   window's current width. */
+.tokens {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: var(--drop);
+  padding: 8px 10px 7px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 11px;
+  /* Frosted glass, and deliberately without backdrop-filter: a transparent
+     Electron window has no page backdrop for it to sample, so it can never blur
+     the desktop and would only cost an extra pass every frame. The frosted read
+     is assembled instead — the fill lets far more of the wallpaper through, a
+     fine grain layer sits over it, and the inset line is the lit top edge. */
+  background-color: var(--panel-fill);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23g)' opacity='0.4'/%3E%3C/svg%3E");
+  background-size: 128px 128px;
+  /* soft-light rather than overlay: it modulates the tint under the type instead
+     of pushing highlights, which is what keeps the grain from reading as dirt. */
+  background-blend-mode: soft-light;
+  /* Crisp edge: the fill stops at the padding box so it never bleeds under the
+     1px border and reads as a fuzzy dark rim on light wallpapers. */
+  background-clip: padding-box;
+  box-shadow: var(--panel-inset), var(--panel-shadow);
+  cursor: default;
+  /* 深色主题里文字直接压在玻璃上，需要一层紧阴影托底（浅色主题置 none）。 */
+  text-shadow: var(--panel-text-shadow);
+  opacity: 0;
+  transform: translateY(-5px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+}
+.tokens.is-open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+.tokens-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0 8px;
+}
+/* The total's own header uses the same title treatment as the section below it,
+   so the panel reads as two labelled blocks instead of a stray caption. */
+.tokens-section-head { margin: 0 0 6px; }
+
+/* 总数行：裸数字，无卡片底 */
+.tokens-hero { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
+.tokens-total {
+  font-family: 'Bahnschrift', 'DIN Alternate', 'Segoe UI', sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  background: linear-gradient(90deg, var(--tok-cold), var(--tok-hot));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: var(--tok-total-shadow);
+}
+.tokens-approx { color: var(--tok-approx); font-size: 8px; letter-spacing: 0.01em; }
+.tokens-title { display: flex; align-items: center; gap: 4px; color: var(--tok-ink); font-size: 8.5px; font-weight: 600; }
+.tokens-icon { width: 9px; height: 9px; fill: var(--tok-mid); }
+/* Outline variant, so the two headers do not look like the same glyph twice; the
+   top layer is filled to give the mark weight at 9px. */
+.tokens-icon-layers {
+  fill: none;
+  stroke: var(--tok-cold);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.tokens-icon-layers path:first-child { fill: var(--tok-cold); fill-opacity: 0.3; }
+.tokens-legend { display: flex; align-items: center; gap: 2px; color: var(--tok-dim); font-size: 6.5px; }
+
+/* The grid sits in its own faint surface so the day cells read as data rather
+   than as part of the panel background. */
+.tokens-card {
+  display: flex;
+  gap: 5px;
+  padding: 8px 8px 7px;
+  border: 1px solid var(--tok-card-edge);
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--tok-card-top), var(--tok-card-bottom));
+}
+.tokens-dow {
+  display: grid;
+  grid-template-rows: repeat(7, var(--tok-cell, 7px));
+  row-gap: 2px;
+  flex: 0 0 auto;
+  padding-top: 10px;
+}
+.tokens-dow span { color: var(--tok-dow); font-size: 6.5px; line-height: var(--tok-cell, 7px); text-align: center; }
+.tokens-plot { flex: 1 1 auto; min-width: 0; }
+
+/* Month markers sit on the same column rhythm as the grid below. */
+.tokens-months { display: flex; height: 8px; margin-bottom: 2px; }
+.tokens-months span { flex: 0 0 calc(var(--tok-cell, 7px) + 2px); color: var(--tok-dim); font-size: 7px; line-height: 8px; }
+.tokens-months span:last-child { flex-basis: var(--tok-cell, 7px); }
+
+/* One cell per day: rows are days of the week, columns are weeks.
+   Cell size (--tok-cell) is measured by JS to exactly fill the row width. */
+.tokens-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, var(--tok-cell, 7px));
+  grid-auto-columns: var(--tok-cell, 7px);
+  gap: 2px;
+}
+.tokens-grid i { display: block; border-radius: 2.5px; transition: transform 0.12s ease, outline-color 0.12s ease; }
+.tokens-grid i[data-empty="1"] { background: transparent; }
+/* Shared with the legend swatches, which use the same five levels. */
+.tokens-grid i[data-level="0"], .tokens-legend i[data-level="0"] { background: var(--tok-lv0); }
+/* Five steps on one hue, luminance rising evenly. Solid colours rather than
+   transparency keep the steps exactly as designed whatever wallpaper sits
+   behind the panel (light theme runs the same ramp the other way). */
+.tokens-grid i[data-level="1"], .tokens-legend i[data-level="1"] { background: var(--tok-lv1); }
+.tokens-grid i[data-level="2"], .tokens-legend i[data-level="2"] { background: var(--tok-lv2); }
+.tokens-grid i[data-level="3"], .tokens-legend i[data-level="3"] { background: var(--tok-lv3); }
+.tokens-grid i[data-level="4"], .tokens-legend i[data-level="4"] { background: var(--tok-lv4); }
+.tokens-grid i:hover { outline: 1px solid var(--tok-cell-outline); outline-offset: 0; transform: scale(1.25); }
+.tokens-legend i { display: block; width: 6px; height: 6px; border-radius: 2px; }
+
+.tokens-note { margin: 8px 0 0; color: var(--tok-dim); font-size: 7px; letter-spacing: 0.01em; }
+.tokens-note b { color: var(--tok-ink); font-weight: 600; }
+
+/* Starts and ends on the logo's resting tilt, so a full turn can loop
+   seamlessly and the first frame never jumps back to upright. */
+@keyframes spin {
+  from { transform: rotate(278deg); }
+  to { transform: rotate(638deg); }
+}
+
+/* ================================================================== 动效 · A
+   方向 A「静水流光」：在扁平磨砂的框架内加轻量光效，不新增节点、不改配色、
+   不改布局。只动 opacity/transform（走合成器，软件合成下也便宜），且全部在
+   文件末的 prefers-reduced-motion 查询下自动衰减。 */
+
+/* 1) 连接态的环：光晕常驻微呼吸。运行态 [data-running=yes] 已有更强的呼吸，
+      用 :not 排除，避免两条 animation 抢同一属性。 */
+.meter[data-status="ok"]:not([data-running="yes"]) .ring-glow {
+  opacity: 0.3;
+  animation: ring-idle-breathe 3400ms ease-in-out infinite;
+}
+.meter[data-status="ok"]:hover .ring-glow,
+.meter[data-status="ok"].is-focused .ring-glow {
+  opacity: 0.72;
+  animation-duration: 1500ms;
+}
+@keyframes ring-idle-breathe {
+  0%, 100% { opacity: 0.18; transform: scale(0.94); }
+  50%      { opacity: 0.46; transform: scale(1.07); }
+}
+
+/* 2) hover 时环上一道旋转流光：conic 拖尾，径向遮罩裁成环带（半径与 SVG 环
+      对齐：中径 9.2/11≈0.84、带宽 2.4/11≈0.22）。只在这一格、且只 hover 跑。 */
+.meter .ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(from 0deg,
+    transparent 0deg 240deg,
+    var(--ring-color, var(--accent)) 330deg,
+    transparent 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 71%, #000 75% 95%, transparent 99%);
+  mask: radial-gradient(closest-side, transparent 71%, #000 75% 95%, transparent 99%);
+  transition: opacity 220ms ease;
+}
+.meter:hover .ring::after,
+.meter.is-focused .ring::after {
+  opacity: 0.85;
+  animation: ring-comet 1.8s linear infinite;
+}
+@keyframes ring-comet { to { transform: rotate(360deg); } }
+
+/* 3) 刷新时全轨扫光：.notch 顶上一条斜向光带从左掠到右。 */
+.notch::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: var(--notch-height);
+  width: 42%;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  background: linear-gradient(100deg,
+    transparent 0%, rgba(255, 255, 255, 0.14) 45%,
+    rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.14) 55%, transparent 100%);
+  transform: translateX(-120%);
+}
+.notch.is-refreshing::after {
+  opacity: 1;
+  animation: rail-sweep 1.15s cubic-bezier(0.55, 0, 0.35, 1) infinite;
+}
+@keyframes rail-sweep {
+  0%   { transform: translateX(-120%); }
+  100% { transform: translateX(260%); }
+}
+
+/* 4) logo 悬停点亮（刷新时已是 hot，二选一不冲突）。 */
+.logo:hover { filter: var(--logo-glow-hot); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

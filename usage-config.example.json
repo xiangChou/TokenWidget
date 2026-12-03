@@ -1,0 +1,29 @@
+{
+  "_说明": "凭据与额度配置。三个服务都读取本机已有的官方凭据，无需在组件里登录。",
+  "_cursor": "自动读取 Cursor 客户端 / CLI 的本地登录凭据；如凭据失效，在 Cursor 客户端重新登录即可。planLabel 可手动覆盖套餐名。",
+  "_chatgpt": "自动读取本机 Codex CLI 的会话配额记录；需要本机使用过 Codex CLI。",
+  "_deepseek": "读取 ~/.codex-usage-tracker.json 的 deepseek_api_key，或环境变量 DEEPSEEK_API_KEY。",
+  "_qoder": "月预算（token 数），只给今日格的剩余比例做分母。默认 20亿。不再单独画 Qoder 圆环。",
+  "_kiro": "自动读取本机 Kiro CLI（%LOCALAPPDATA%\\Kiro-Cli\\data.sqlite3）或 Kiro IDE（~/.aws/sso/cache/kiro-auth-token.json）的登录态，调用 Get-Usage-Limits。满环是 4500 积分，已用从套餐、未过期赠送和试用加总，圆环按剩余占比填充。",
+  "_network": "第三方联网护栏：所有服务商查询共用并发上限、硬超时、最小间隔和失败熔断。enabled=false 一键停掉全部外联；blockedProviders 可写 [\"trae\"] / [\"cursor\"] / [\"cursor-today\"] / [\"deepseek\"] / [\"kiro\"] 单独禁用。minIntervalMs 只用于防连点，必须远小于 watch 的 60s 轮询间隔，否则正常刷新会被误判为冷却、圆环变空。失败后按 failureCooldownMs 指数退避，直到 maxCooldownMs，期间不发任何请求。",
+  "network": {
+    "enabled": true,
+    "maxConcurrent": 3,
+    "timeoutMs": 10000,
+    "minIntervalMs": 2000,
+    "failureCooldownMs": 60000,
+    "maxCooldownMs": 1800000,
+    "blockedProviders": []
+  },
+  "cursor": {
+    "planLabel": ""
+  },
+  "deepseek": {
+    "budget": 200
+  },
+  "_timezone": "用量日界。默认 Asia/Shanghai 的 0 点，可改成其他 IANA 时区名。未写时也是 Asia/Shanghai，不跟随操作系统时区。",
+  "timezone": "Asia/Shanghai",
+  "qoder": {
+    "monthlyBudget": 2000000000
+  }
+}

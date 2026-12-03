@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Token Notch</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="notch" id="notch" aria-label="AI 订阅剩余量">
+<!-- Rail silhouette: a dark pill growing out of the top screen edge through
+           concave shoulders. app.js regenerates both paths for the live width
+           via railPaths(length). -->
+      <svg class="shape" viewBox="0 0 416 34" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <!-- Flat glass. A real backdrop-filter cannot blur the desktop here:
+               the window is transparent, so there is nothing inside it to sample. What
+               a flat frosted pane needs is therefore only translucency — the
+               wallpaper reading through one even tint. There is deliberately NO
+               light ramp and NO specular edge: both make the surface read as a
+               bevelled slab standing proud of the screen rather than a flat pane.
+               The gradient exists only so the tint can come from theme variables. -->
+          <linearGradient id="railGlass" x1="0" y1="0" x2="0" y2="1">
+            <stop class="rail-glass-stop-a" offset="0%" />
+            <stop class="rail-glass-stop-b" offset="50%" />
+            <stop class="rail-glass-stop-c" offset="100%" />
+          </linearGradient>
+          <path id="barFill"
+                d="M0 0 C11.4 0 15 8.5 15 18.02 L15 25 C15 29.97 19.03 34 24 34 L392 34 C396.97 34 401 29.97 401 25 L401 18.02 C401 8.5 404.6 0 416 0 Z" />
+          <path id="barEdge" fill="none"
+                d="M0 0 C11.4 0 15 8.5 15 18.02 L15 25 C15 29.97 19.03 34 24 34 L392 34 C396.97 34 401 29.97 401 25 L401 18.02 C401 8.5 404.6 0 416 0" />
+        </defs>
+        <use class="shape-fill" href="#barFill" />
+        <use class="shape-edge" href="#barEdge" />
+      </svg>
+      <!-- Logo header at the RIGHT end; provider cells run leftwards from it:
+           icon in the ring centre, value under the ring. -->
+      <div class="bar">
+      <button class="logo" id="logo" type="button" aria-label="刷新用量">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <!-- Warm ramp: the logo is the widget's only warm element, which is
+                 what lets it lead the eye before the cool rings. Stop colours
+                 come from CSS variables so the light theme can deepen them —
+                 #ffd08a on white is invisible. -->
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop class="logo-stop-a" offset="0%" />
+              <stop class="logo-stop-b" offset="50%" />
+              <stop class="logo-stop-c" offset="100%" />
+            </linearGradient>
+            <radialGradient id="logoCore" cx="34%" cy="28%" r="78%">
+              <stop class="logo-core-a" offset="0%" stop-opacity="0.96" />
+              <stop class="logo-core-b" offset="45%" stop-opacity="0.42" />
+              <stop class="logo-core-c" offset="100%" stop-opacity="0.08" />
+            </radialGradient>
+          </defs>
+          <!-- outer ring with a gap, echoing a gauge -->
+          <circle cx="16" cy="16" r="12.2" fill="none" stroke="url(#logoGrad)" stroke-width="2.1"
+                  stroke-linecap="round" stroke-dasharray="57.6 19.1" transform="rotate(-58 16 16)" />
+          <!-- inner ring -->
+          <circle cx="16" cy="16" r="7.6" fill="none" stroke="url(#logoGrad)" stroke-width="1.35"
+                  stroke-opacity="0.55" stroke-dasharray="31.4 16.4" transform="rotate(-58 16 16)" />
+          <!-- luminous core -->
+          <circle cx="16" cy="16" r="3.5" fill="url(#logoCore)" />
+        </svg>
+      </button>
+      <!-- 点桥：logo 与第一格之间的三点跑马灯（大→小），由 app.js 填充。 -->
+      <span class="bridge" id="bridge" aria-hidden="true"></span>
+      <!-- Provider cells: icon in the ring centre, value below the ring. -->
+      <div class="meters" id="meters" aria-live="polite"></div>
+      </div>
+      <!-- Provider tip. It opens below the bar, in the transparent part of the
+           window, and is only opened for the ring under the pointer. -->
+      <div class="tip" id="tip" role="tooltip" aria-hidden="true">
+        <div class="tip-head">
+          <span class="tip-dot" id="tip-dot"></span>
+          <span class="tip-name" id="tip-name"></span>
+          <span class="tip-value" id="tip-value"></span>
+        </div>
+        <p class="tip-detail" id="tip-detail"></p>
+        <p class="tip-cache" id="tip-cache"></p>
+      </div>
+      <!-- Logo hover panel: five months of token usage built from local stores
+           (see token-history.js). It opens below the rail. The layout follows the
+           TokenLab popup — kicker, raw total with an approximate 亿 reading, a
+           每日用量 section, then the contribution grid. -->
+      <section class="tokens" id="tokens" aria-hidden="true">
+        <div class="tokens-section tokens-section-head">
+          <span class="tokens-title">
+            <!-- Accumulated total: stacked layers, not a chart, so it does not
+                 repeat the per-day bars glyph in the section below. -->
+            <svg class="tokens-icon tokens-icon-layers" viewBox="0 0 16 16" aria-hidden="true">
+              <!-- Drawn to the same 14 x 13.6 unit extent as the bars icon below,
+                   so the two header glyphs occupy the same box on screen. -->
+              <path d="M8 1.4 15 4.2 8 7 1 4.2Z" />
+              <path d="M1 8.2 8 11 15 8.2" />
+              <path d="M1 12.2 8 15 15 12.2" />
+            </svg>
+            近 5 个月总用量
+          </span>
+        </div>
+        <div class="tokens-hero">
+          <span class="tokens-total" id="tokens-total">—</span>
+          <span class="tokens-approx" id="tokens-approx"></span>
+        </div>
+        <div class="tokens-section">
+          <span class="tokens-title">
+            <svg class="tokens-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="1" y="9.4" width="3.4" height="5.6" rx="1"></rect>
+              <rect x="6.3" y="5.4" width="3.4" height="9.6" rx="1"></rect>
+              <rect x="11.6" y="1.4" width="3.4" height="13.6" rx="1"></rect>
+            </svg>
+            每日用量
+          </span>
+          <span class="tokens-legend" id="tokens-legend"></span>
+        </div>
+        <div class="tokens-card" id="tokens-card">
+          <div class="tokens-dow" id="tokens-dow" aria-hidden="true"></div>
+          <div class="tokens-plot">
+            <div class="tokens-months" id="tokens-months" aria-hidden="true"></div>
+            <div class="tokens-grid" id="tokens-grid"></div>
+          </div>
+        </div>
+        <p class="tokens-note" id="tokens-note"></p>
+      </section>
+      <!-- Collapsed state: a small frosted capsule; clicking it expands the
+           rail again. main.js shrinks the window to 100x10 around it. -->
+      <button class="collapsed-pill" id="collapsed-pill" type="button" aria-label="展开工具" title="展开"></button>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>

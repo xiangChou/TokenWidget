@@ -1,0 +1,18 @@
+{
+  "name": "token-widget",
+  "version": "0.1.0",
+  "description": "A right-edge Windows desktop notch for AI subscription usage.",
+  "main": "main.js",
+  "scripts": {
+    "start": "node -e \"const {spawnSync}=require('child_process');const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;const r=spawnSync(require('electron'),['--in-process-gpu','--disable-gpu','.'],{stdio:'inherit',env});process.exit(r.status===null?1:r.status)\"",
+    "dev": "node -e \"const {spawnSync}=require('child_process');const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;const r=spawnSync(require('electron'),['--in-process-gpu','--disable-gpu','.'],{stdio:'inherit',env});process.exit(r.status===null?1:r.status)\"",
+    "check": "node --check main.js && node --check preload.js && node --check usage-service.js && node --check credits-service.js && node --check kiro-usage.js && node --check net-guard.js && node --check token-time.js && node --check token-ledger.js && node --check token-history.js && node --check codex-files.js && node --check opencode-db.js && node --check qoder-logs.js && node --check renderer/app.js && node --check test/token-accounting.test.js && node --check test/credits-cache.test.js && node --check test/kiro-usage.test.js",
+    "test": "node --test test/credits-cache.test.js test/token-accounting.test.js test/kiro-usage.test.js"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0"
+  },
+  "dependencies": {
+    "node-sqlite3-wasm": "^0.8.60"
+  }
+}
